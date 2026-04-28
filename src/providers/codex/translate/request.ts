@@ -126,18 +126,20 @@ export function translateRequest(req: AnthropicRequest, opts: TranslateOptions =
     input,
     store: false,
     stream: true,
-    parallel_tool_calls: true,
+    parallel_tool_calls: false,
     tool_choice: mapToolChoice(req.tool_choice),
     text,
+    instructions: instructions ?? "",
+    tools: tools && tools.length ? tools : [],
   }
-  if (instructions) out.instructions = instructions
-  if (tools && tools.length) out.tools = tools
   if (opts.sessionId) out.prompt_cache_key = opts.sessionId
   assertValidEffort(req.output_config?.effort)
   const effort = resolveEffort(toCodexEffort(req.output_config?.effort))
   if (effort) {
     out.reasoning = { effort }
-    out.include = ["reasoning.encrypted_content"]
+    const include = new Set(out.include ?? [])
+    include.add("reasoning.encrypted_content")
+    out.include = Array.from(include)
   }
   return out
 }
