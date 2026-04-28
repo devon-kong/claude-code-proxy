@@ -125,7 +125,7 @@ async function handleCountTokens(body: AnthropicRequest, ctx: RequestContext): P
 async function handleMessages(body: AnthropicRequest, ctx: RequestContext): Promise<Response> {
   const log = ctx.childLogger("provider.codex")
   const messageId = `msg_${crypto.randomUUID().replace(/-/g, "")}`
-  const wantStream = body.stream !== false
+  const wantStream = body.stream === true
   const messageCount = body.messages?.length ?? 0
   const toolCount = body.tools?.length ?? 0
   const contextManagement = body.context_management
